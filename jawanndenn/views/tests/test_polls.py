@@ -58,6 +58,34 @@ class PollPostViewTest(TestCase):
 
     @parameterized.expand(
         [
+            # NOTE: "&" gets replaced by "&amp;" which exceeds length
+            ("x" * (MAX_LENGTH_TITLE // len("x")), True),
+            ("&lt;" * (MAX_LENGTH_TITLE // len("&lt;")), False),
+        ]
+    )
+    def test_maximum_title_length_after_processing(self, title, expected_success):
+        data = {
+            "config": json.dumps(
+                {
+                    "lifetime": "month",
+                    "options": ["option1"],
+                    "title": title,
+                }
+            ),
+        }
+        before_creation = timezone.now()
+
+        response = self.client.post(self.url, data)
+
+        self.assertEqual(
+            response.status_code, HTTPStatus.FOUND if expected_success else HTTPStatus.BAD_REQUEST
+        )
+        self.assertEqual(
+            Poll.objects.filter(created__gte=before_creation).exists(), expected_success
+        )
+
+    @parameterized.expand(
+        [
             ("month", datetime.date(2020, 9, 16)),
             ("week", datetime.date(2020, 8, 23)),
         ]
