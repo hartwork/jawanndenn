@@ -1,6 +1,7 @@
 # Copyright (C) 2019 Sebastian Pipping <sebastian@pipping.org>
 # Licensed under GNU Affero GPL v3 or later
 
+import rest_framework
 from dateutil.relativedelta import relativedelta
 from django.db import transaction
 from django.utils import timezone
@@ -41,6 +42,13 @@ class PollConfigSerializer(Serializer):
         poll_option_names = [
             safe_html(str(option_name)) for option_name in validated_data["options"]
         ]
+
+        # NOTE: The call to `safe_html` may have increased the length
+        #       of `poll_title` so we need to validate its length once more.
+        if len(poll_title) > MAX_LENGTH_TITLE:
+            raise rest_framework.exceptions.ValidationError(
+                f"Poll title exceeds maximum length of {MAX_LENGTH_TITLE} after post-processing."
+            )
 
         with transaction.atomic():
             poll = Poll.objects.create(title=poll_title, expires_at=poll_expires_at)
