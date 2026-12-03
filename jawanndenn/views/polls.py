@@ -71,7 +71,7 @@ def poll_post_view(request):
     config_yaml_or_json = request.POST.get("config", "{}")
     try:
         config = yaml.safe_load(config_yaml_or_json)
-    except (yaml.parser.ParserError, yaml.scanner.ScannerError):
+    except (yaml.parser.ParserError, yaml.scanner.ScannerError, yaml.composer.ComposerError):
         try:
             config = msgspec.json.decode(config_yaml_or_json)
         except (UnicodeEncodeError, msgspec.DecodeError):
