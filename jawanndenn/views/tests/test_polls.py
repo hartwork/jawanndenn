@@ -45,9 +45,15 @@ class IndexGetViewTest(TestCase):
 class PollPostViewTest(TestCase):
     url = reverse("poll-creation")
 
-    def test_malformed__config_neither_yaml_nor_json(self):
+    @parameterized.expand(
+        [
+            (": neither well-formed YAML nor JSON",),
+            ("---\n---",),
+        ]
+    )
+    def test_malformed(self, config: str):
         data = {
-            "config": ": neither well-formed YAML nor JSON",
+            "config": config,
         }
         before_creation = timezone.now()
 
