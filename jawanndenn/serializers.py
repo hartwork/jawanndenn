@@ -44,7 +44,11 @@ class PollConfigSerializer(Serializer):
 
         with transaction.atomic():
             poll = Poll.objects.create(title=poll_title, expires_at=poll_expires_at)
-            for i, option_name in enumerate(poll_option_names):
-                PollOption.objects.create(poll=poll, position=i, name=option_name)
+
+            options = [
+                PollOption(poll=poll, position=i, name=option_name)
+                for i, option_name in enumerate(poll_option_names)
+            ]
+            PollOption.objects.bulk_create(options)
 
             return poll
