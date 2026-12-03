@@ -48,6 +48,7 @@ class PollPostViewTest(TestCase):
     @parameterized.expand(
         [
             (": neither well-formed YAML nor JSON",),
+            ("---\n---",),
         ]
     )
     def test_malformed(self, config: str):
