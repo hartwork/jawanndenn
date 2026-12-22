@@ -86,7 +86,7 @@ const PollSetup = ({
   const onChange = (e) => {
     const newConfigText = e.target.value;
     let newIsValid = false;
-    let newParsed = null;
+    let newParsed;
     try {
       newParsed = parseConfigText(newConfigText);
       newIsValid = true;
