@@ -14,6 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
+      - name: Replace uutils with coreutils for sort command
+        run: |-
+          # NOTE: `sort -V -f` is broken with uutils
+          set -x
+          sudo apt-get update
+          sudo apt-get remove --yes --allow-remove-essential coreutils-from-uutils
+
       - name: Check for out-of-sync .dockerignore
         run: |-
           diff -U0 <(./generate_whitelist_dockerignore_file.sh) .dockerignore
