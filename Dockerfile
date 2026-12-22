@@ -1,4 +1,4 @@
-ARG PY_VER="3.14"
+ARG PY_VER="3.15"
 FROM python:${PY_VER}-alpine
 
 # NOTE: Build-only dependencies are uninstalled again further down, so the two lists need to be kept in sync!
