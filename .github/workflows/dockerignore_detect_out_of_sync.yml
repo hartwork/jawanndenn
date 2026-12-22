@@ -10,9 +10,16 @@ on:
 jobs:
   dockerignore_detect_out_of_sync:
     name: Detect .dockerignore out-of-sync with git ls-files
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Replace uutils with coreutils for sort command
+        run: |-
+          # NOTE: `sort -V -f` is broken with uutils
+          set -x
+          sudo apt-get update
+          sudo apt-get remove --yes --allow-remove-essential coreutils-from-uutils
 
       - name: Check for out-of-sync .dockerignore
         run: |-
